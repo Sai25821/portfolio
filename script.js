@@ -1,23 +1,21 @@
-// Theme toggle (dark / light with localStorage persistence)
+// Default to executive Light theme unless user explicitly chose Dark
 const root = document.documentElement;
 const themeToggle = document.getElementById("themeToggle");
-const savedTheme = localStorage.getItem("portfolio-theme");
-if (savedTheme === "light" || savedTheme === "dark") {
-  root.setAttribute("data-theme", savedTheme);
-}
+const savedTheme = localStorage.getItem("skb-theme");
+root.setAttribute("data-theme", savedTheme === "dark" ? "dark" : "light");
 
 function updateThemeIcon() {
-  const isLight = root.getAttribute("data-theme") === "light";
-  themeToggle.innerHTML = isLight
+  const isDark = root.getAttribute("data-theme") === "dark";
+  themeToggle.innerHTML = isDark
     ? '<i class="fa-solid fa-sun"></i>'
     : '<i class="fa-solid fa-moon"></i>';
 }
 updateThemeIcon();
 
 themeToggle.addEventListener("click", () => {
-  const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
   root.setAttribute("data-theme", next);
-  localStorage.setItem("portfolio-theme", next);
+  localStorage.setItem("skb-theme", next);
   updateThemeIcon();
 });
 
@@ -29,14 +27,14 @@ navLinks.querySelectorAll("a").forEach((link) =>
   link.addEventListener("click", () => navLinks.classList.remove("open"))
 );
 
-// Project filter tabs
-const filterBtns = document.querySelectorAll(".filter-btn");
-const projCards = document.querySelectorAll(".proj-card");
-filterBtns.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const filter = btn.dataset.filter;
-    filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
-    projCards.forEach((card) => {
+// Archive filter tabs
+const tabs = document.querySelectorAll(".tab");
+const cards = document.querySelectorAll(".arc-card");
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const filter = tab.dataset.filter;
+    tabs.forEach((t) => t.classList.toggle("active", t === tab));
+    cards.forEach((card) => {
       const match = filter === "all" || card.dataset.category === filter;
       card.classList.toggle("hidden", !match);
     });
@@ -53,11 +51,11 @@ const observer = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.12 }
+  { threshold: 0.1 }
 );
 document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
-// Active nav highlighting
+// Active navigation indicator
 const sections = document.querySelectorAll("section[id]");
 const navItems = document.querySelectorAll(".nav-links a");
 window.addEventListener("scroll", () => {
